@@ -15,6 +15,10 @@ import { CreateEpisodeResponseDto } from './dto/create-episode-response.dto';
 import { HisCreateEpisodeResponseDto } from './dto/external/his-create-episode-response.dto';
 import { handleHisBusinessResponse } from '../../common/utils/his-response-handler';
 
+import { ClaimFormDto } from './dto/claim-form.dto';
+import { ClaimFormResponseDto } from './dto/claim-form-response.dto';
+import { HisClaimFormResponseDto } from './dto/external/his-claim-form-response.dto';
+
 @Injectable()
 export class VisitsService {
   private readonly logger =
@@ -181,4 +185,59 @@ async createEpisode(
     note: response.note,
   };
 }
+
+
+async setClaimForm(
+  payload: ClaimFormDto,
+): Promise<ClaimFormResponseDto> {
+  const response: HisClaimFormResponseDto =
+    await this.visitsRepository.setClaimForm(payload);
+
+  if (
+    !response ||
+    typeof response.StatusCode !== 'number'
+  ) {
+    throw new BadGatewayException(
+      'Invalid response from TRAKCARE SetClaimForm',
+    );
+  }
+
+  // ตรวจสอบ HTTP Status จาก HIS ก่อน
+  if (
+    response.StatusCode < 200 ||
+    response.StatusCode >= 300
+  ) {
+    this.logger.error(
+      `TRAKCARE SetClaimForm HTTP Error: ${response.StatusCode}`,
+    );
+
+    throw new BadGatewayException(
+      `TRAKCARE SetClaimForm returned HTTP ${response.StatusCode}`,
+    );
+  }
+
+  // ใช้ Business Response Handler ตามมาตรฐานเดิม
+  handleHisBusinessResponse(
+    response,
+    this.logger,
+    'TRAKCARE SetClaimForm',
+  );
+
+  // ตรวจสอบข้อมูล Success ที่จำเป็น
+  if (
+    response.status !== 'Success' ||
+    !response.reference_id
+  ) {
+    throw new BadGatewayException(
+      'Invalid success response from TRAKCARE SetClaimForm',
+    );
+  }
+
+  return {
+    status: response.status,
+    reference_id: response.reference_id,
+  };
+}
+
+
 }

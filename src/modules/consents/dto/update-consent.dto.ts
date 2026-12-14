@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 import {
   ApiProperty,
+  ApiPropertyOptional,
 } from '@nestjs/swagger';
 
 import {
@@ -83,6 +84,16 @@ export class UpdateConsentDto {
   @IsString()
   @IsNotEmpty()
   hn!: string;
+
+   @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'iVBORw0KGgoAAAANSUhEUg...',
+    description: 'Signature image encoded as Base64. Can be null.',
+  })
+  @IsOptional()
+  @IsString()
+  signature?: string | null;
 
   @ApiProperty({
     type: [UpdateConsentItemDto],

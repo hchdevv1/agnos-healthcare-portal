@@ -12,6 +12,7 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { DoctorprofilesModule } from './modules/doctorprofiles/doctorprofiles.module';
 import { LoginModule } from './modules/login/login.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { PayorModule } from './modules/payor/payor.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ DatabaseModule,
     DoctorprofilesModule,
     LoginModule,
     DocumentsModule,
+    PayorModule,
   ],
 })
 export class AppModule {}

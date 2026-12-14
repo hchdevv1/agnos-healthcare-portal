@@ -65,6 +65,31 @@ export class AppointmentDto {
     example: true,
   })
   overbook?: boolean;
+  
+  @ApiProperty({
+    example: '558',
+  })
+  payor_code?: string;
+
+  @ApiProperty({
+    example: 'ผู้ป่วยชำระเงิน',
+  })
+  payor_desc?: string;
+
+  @ApiProperty({
+    example: '558DIS01',
+  })
+  plan_code?: string;
+
+  @ApiProperty({
+    example: 'ผู้ป่วยชำระเงินเอง OPD',
+  })
+  plan_desc?: string;
+
+  @ApiProperty({
+    example: 'ป่วยทั่วไปชำระเงิน',
+  })
+  plan_alias?: string;
 }
 
 export class GetAppointmentResponseDto {

@@ -8,3 +8,5 @@ import { PatientsRepository} from './repositories/patients.repository';
   providers: [PatientsService, PatientsRepository],
 })
 export class PatientsModule {}
+
+

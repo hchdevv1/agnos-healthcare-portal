@@ -14,6 +14,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiBody
 } from '@nestjs/swagger';
 
 import { VisitListDto } from './dto/visit-list.dto';
@@ -22,6 +23,8 @@ import { VisitsService } from './visits.service';
 import { CreateEpisodeDto } from './dto/create-episode.dto';
 import { CreateEpisodeResponseDto } from './dto/create-episode-response.dto';
 
+import { ClaimFormDto } from './dto/claim-form.dto';
+import { ClaimFormResponseDto } from './dto/claim-form-response.dto';
 
 @ApiTags('Visits')
 @Controller('visits')
@@ -115,4 +118,25 @@ export class VisitsController {
       payload,
     );
   }
+
+
+@Post('claimform')
+@HttpCode(HttpStatus.OK)
+@ApiOperation({
+  summary: 'Submit Claim Form',
+  description: 'Submit patient claim form information to TRAKCARE HIS',
+})
+@ApiBody({
+  type: ClaimFormDto,
+})
+@ApiOkResponse({
+  description: 'Claim form submitted successfully',
+  type: ClaimFormResponseDto,
+})
+async setClaimForm(
+  @Body() payload: ClaimFormDto,
+): Promise<ClaimFormResponseDto> {
+  return this.visitsService.setClaimForm(payload);
+}
+
 }

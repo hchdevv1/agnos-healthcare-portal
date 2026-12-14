@@ -142,6 +142,12 @@ export class AppointmentsService {
 
             note: item.Appointments.note,
             overbook: item.Appointments.overbook,
+            payor_code:item.Appointments.payor_code,
+            payor_desc:item.Appointments.payor_desc,
+            plan_code: item.Appointments.plan_code,
+            plan_desc: item.Appointments.plan_desc,
+            plan_alias: item.Appointments.plan_alias,
+
           },
         };
       },

@@ -17,6 +17,9 @@ import {
   handleHisTransportError,
 } from '../../../common/utils/his-transport-error-handler';
 
+import { ClaimFormDto } from '../dto/claim-form.dto';
+
+import { HisClaimFormResponseDto } from '../dto/external/his-claim-form-response.dto';
 @Injectable()
 export class VisitsRepository {
   private readonly logger = new Logger(
@@ -139,4 +142,53 @@ async createEpisode(
     );
   }
 }
+
+async setClaimForm(
+  payload: ClaimFormDto,
+): Promise<HisClaimFormResponseDto> {
+  const apiUrl =
+    `${process.env.TRAKCARE_URL}` +
+    `${process.env.TRAKCARE_API_GATEWAY_PATH}` +
+    `${process.env.TRAKCARE_VISIT_SET_CLAIMFORM_ENDPOINT}`;
+
+  this.logger.log(
+    'Calling TRAKCARE SetClaimForm API',
+  );
+  console.log('Calling TRAKCARE SetClaimForm API', apiUrl, payload);
+  try {
+    const response =
+      await this.axiosClient.post<HisClaimFormResponseDto>(
+        apiUrl,
+        payload,
+        {
+          /**
+           * HIS may return non-2xx
+           * business responses.
+           */
+          validateStatus: () => true,
+        },
+      );
+
+    this.logger.log(
+      `Received response from TRAKCARE SetClaimForm API with HTTP Status ${response.status}`,
+    );
+
+    return {
+      ...response.data,
+
+    
+      StatusCode: Number(
+        response.data?.StatusCode ??
+          response.status,
+      ),
+    };
+  } catch (error) {
+    handleHisTransportError(
+      error,
+      this.logger,
+      'HIS SetClaimForm',
+    );
+  }
+}
+
 }

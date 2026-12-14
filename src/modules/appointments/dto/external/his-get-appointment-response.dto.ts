@@ -24,6 +24,15 @@ export class HisAppointmentDetailDto {
   note?: string;
 
   overbook?:boolean;
+  payor_code?: string;
+
+  payor_desc?: string;
+
+  plan_code?: string;
+
+  plan_desc?: string;
+
+  plan_alias?: string;
 }
 
 export class HisGetAppointmentResponseDto {
