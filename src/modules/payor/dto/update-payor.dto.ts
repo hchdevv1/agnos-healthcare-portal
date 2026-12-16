@@ -81,4 +81,9 @@ export class UpdatePayorDto {
   @ValidateNested({ each: true })
   @Type(() => UpdatePayorInsuranceDto)
   insurance_list!: UpdatePayorInsuranceDto[];
+
+     @ApiProperty({
+    example: 'หมายเหตุ: ข้อมูลที่แสดงเป็นข้อมูลตัวอย่างเท่านั้น',
+  })
+  note?: string;
 }
