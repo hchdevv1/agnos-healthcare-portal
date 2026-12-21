@@ -187,7 +187,7 @@ async createEpisode(
 }
 
 
-async setClaimForm(
+async setClaimForm2(
   payload: ClaimFormDto,
 ): Promise<ClaimFormResponseDto> {
   const response: HisClaimFormResponseDto =
@@ -238,6 +238,68 @@ async setClaimForm(
     reference_id: response.reference_id,
   };
 }
+async setClaimForm(
+  payload: ClaimFormDto,
+): Promise<ClaimFormResponseDto> {
+  const response: HisClaimFormResponseDto =
+    await this.visitsRepository.setClaimForm(
+      payload,
+    );
 
+  /**
+   * Validate HIS response structure
+   */
+  if (
+    !response ||
+    typeof response.StatusCode !== 'number'
+  ) {
+    this.logger.error(
+      'TRAKCARE SetClaimForm returned malformed response',
+    );
+
+    throw new BadGatewayException(
+      'Invalid response from TRAKCARE SetClaimForm',
+    );
+  }
+
+  /**
+   * Handle HIS business response.
+   * Convert HIS StatusCode into appropriate
+   * NestJS exceptions.
+   */
+  handleHisBusinessResponse(
+    response,
+    this.logger,
+    'TRAKCARE SetClaimForm',
+  );
+
+  /**
+   * Validate successful response payload
+   */
+  if (
+    response.status !== 'Success' ||
+    !response.reference_id
+  ) {
+    this.logger.error(
+      'TRAKCARE SetClaimForm returned invalid success response',
+    );
+
+    throw new BadGatewayException(
+      'Invalid success response from TRAKCARE SetClaimForm',
+    );
+  }
+
+  this.logger.log(
+    `TRAKCARE SetClaimForm successfully submitted. Reference ID: ${response.reference_id}`,
+  );
+
+  /**
+   * Return public API response
+   */
+  return {
+    status: response.status,
+    reference_id: response.reference_id,
+  };
+}
 
 }

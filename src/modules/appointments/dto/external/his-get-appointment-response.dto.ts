@@ -1,3 +1,15 @@
+export class HisAppointmentPayorDto {
+  payor_code?: string;
+
+  payor_desc?: string;
+
+  plan_code?: string;
+
+  plan_desc?: string;
+
+  plan_alias?: string;
+}
+
 export class HisAppointmentDetailDto {
   en?: string;
 
@@ -23,18 +35,10 @@ export class HisAppointmentDetailDto {
 
   note?: string;
 
-  overbook?:boolean;
-  payor_code?: string;
+  overbook?: boolean;
 
-  payor_desc?: string;
-
-  plan_code?: string;
-
-  plan_desc?: string;
-
-  plan_alias?: string;
+  payor?: HisAppointmentPayorDto[] | null;
 }
-
 export class HisGetAppointmentResponseDto {
   hn?: string;
 

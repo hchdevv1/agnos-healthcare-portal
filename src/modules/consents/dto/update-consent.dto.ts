@@ -85,6 +85,15 @@ export class UpdateConsentDto {
   @IsNotEmpty()
   hn!: string;
 
+   @ApiProperty({
+    example: false,
+  })
+  @IsBoolean()
+  @IsNotEmpty()
+  guardian!: boolean;
+
+
+
    @ApiPropertyOptional({
     type: String,
     nullable: true,

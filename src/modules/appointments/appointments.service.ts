@@ -58,101 +58,110 @@ export class AppointmentsService {
     private readonly appointmentsRepository: AppointmentsRepository,
   ) { }
 
-  async getAppointment(
-    dto: GetAppointmentRequestDto,
-  ): Promise<GetAppointmentResponseDto[]> {
-    this.logger.log(
-      `Fetching appointments for HN ${dto.hn ?? 'ALL'}`,
+ 
+async getAppointment(
+  dto: GetAppointmentRequestDto,
+): Promise<GetAppointmentResponseDto[]> {
+  this.logger.log(
+    `Fetching appointments for HN ${dto.hn ?? 'ALL'}`,
+  );
+
+  const response: any =
+    await this.appointmentsRepository.getAppointment(
+      dto,
     );
 
-    const response: any =
-      await this.appointmentsRepository.getAppointment(
-        dto,
-      );
+  handleHisBusinessResponse(
+    response,
+    this.logger,
+    'TRAKCARE GetAppointment',
+  );
 
-    handleHisBusinessResponse(
-      response,
-      this.logger,
-      'TRAKCARE GetAppointment',
+  if (!Array.isArray(response)) {
+    this.logger.error(
+      `TRAKCARE GetAppointment returned malformed response: ${JSON.stringify(
+        response,
+      )}`,
     );
 
-    if (!Array.isArray(response)) {
-      this.logger.error(
-        `TRAKCARE GetAppointment returned malformed response: ${JSON.stringify(
-          response,
-        )}`,
-      );
-
-      throw new BadGatewayException({
-        message:
-          'External appointment service returned invalid response',
-      });
-    }
-
-    return response.map(
-      (
-        item: HisGetAppointmentResponseDto,
-      ): GetAppointmentResponseDto => {
-        if (!item.Appointments) {
-          this.logger.error(
-            `TRAKCARE GetAppointment missing Appointments object for HN ${item.hn}`,
-          );
-
-          throw new BadGatewayException({
-            message:
-              'External appointment service returned incomplete response',
-          });
-        }
-
-        return {
-          hn: item.hn,
-
-          Appointments: {
-            en: item.Appointments.en,
-
-            appointment_id:
-              item.Appointments.appointment_id,
-
-            appointment_date:
-              item.Appointments.appointment_date,
-
-            appointment_time:
-              item.Appointments.appointment_time,
-
-            location_code:
-              item.Appointments.location_code,
-
-            location_desc:
-              item.Appointments.location_desc,
-
-            doctor_code:
-              item.Appointments.doctor_code,
-
-            doctor_desc:
-              item.Appointments.doctor_desc,
-
-            service_code:
-              item.Appointments.service_code,
-
-            service_desc:
-              item.Appointments.service_desc,
-
-            appointment_status:
-              item.Appointments.appointment_status,
-
-            note: item.Appointments.note,
-            overbook: item.Appointments.overbook,
-            payor_code:item.Appointments.payor_code,
-            payor_desc:item.Appointments.payor_desc,
-            plan_code: item.Appointments.plan_code,
-            plan_desc: item.Appointments.plan_desc,
-            plan_alias: item.Appointments.plan_alias,
-
-          },
-        };
-      },
-    );
+    throw new BadGatewayException({
+      message:
+        'External appointment service returned invalid response',
+    });
   }
+
+  return response.map(
+    (
+      item: HisGetAppointmentResponseDto,
+    ): GetAppointmentResponseDto => {
+      if (!item.Appointments) {
+        this.logger.error(
+          `TRAKCARE GetAppointment missing Appointments object for HN ${item.hn}`,
+        );
+
+        throw new BadGatewayException({
+          message:
+            'External appointment service returned incomplete response',
+        });
+      }
+
+      const appointment = item.Appointments;
+
+      return {
+        hn: item.hn,
+
+        Appointments: {
+          en: appointment.en,
+
+          appointment_id:
+            appointment.appointment_id,
+
+          appointment_date:
+            appointment.appointment_date,
+
+          appointment_time:
+            appointment.appointment_time,
+
+          location_code:
+            appointment.location_code,
+
+          location_desc:
+            appointment.location_desc,
+
+          doctor_code:
+            appointment.doctor_code,
+
+          doctor_desc:
+            appointment.doctor_desc,
+
+          service_code:
+            appointment.service_code,
+
+          service_desc:
+            appointment.service_desc,
+
+          appointment_status:
+            appointment.appointment_status,
+
+          note: appointment.note,
+
+          overbook: appointment.overbook,
+
+          payor: (appointment.payor ?? []).map(
+            (payor) => ({
+              payor_code: payor.payor_code,
+              payor_desc: payor.payor_desc,
+              plan_code: payor.plan_code,
+              plan_desc: payor.plan_desc,
+              plan_alias: payor.plan_alias,
+            }),
+          ),
+        },
+      };
+    },
+  );
+}
+
   async getDoctorSlot(
     dto: GetDoctorSlotRequestDto,
   ): Promise<GetDoctorSlotResponseDto> {

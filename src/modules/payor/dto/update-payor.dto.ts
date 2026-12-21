@@ -6,6 +6,7 @@ import {
   IsInt,
   IsString,
   ValidateIf,
+  IsOptional,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -82,8 +83,12 @@ export class UpdatePayorDto {
   @Type(() => UpdatePayorInsuranceDto)
   insurance_list!: UpdatePayorInsuranceDto[];
 
-     @ApiProperty({
+    @ApiPropertyOptional({
     example: 'หมายเหตุ: ข้อมูลที่แสดงเป็นข้อมูลตัวอย่างเท่านั้น',
+    description: 'Additional note',
+    nullable: true,
   })
-  note?: string;
+  @IsOptional()
+  @IsString()
+  note?: string | null;
 }
